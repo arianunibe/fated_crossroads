@@ -151,7 +151,7 @@ a{ color: inherit; }
 
 /* ---------- Homepage ---------- */
 .hero{
-  padding: 90px 6vw 60px; text-align:center; position:relative; overflow:hidden;
+  padding: 90px 6vw 60px; text-align:center; position:relative;
 }
 .hero::before{
   content:""; position:absolute; inset:0;
