@@ -1,0 +1,8 @@
+# Duplicate local clone of this same repo — not part of the project
+website/
+
+# Private working material - stays on this computer (repo is public)
+_source/session-logs/
+_source/attachments/
+_source/weltwissen.md
+_source/korrekturen.md

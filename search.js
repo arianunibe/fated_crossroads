@@ -1,6 +1,5 @@
 (function(){
-  const depth = location.pathname.includes("/") && !location.pathname.endsWith("index.html") && document.querySelector('.content') ? "../" : "";
-  // detect base path: if we're inside a category subfolder, search-index.json is one level up
+  // inside a category subfolder, search-index.json is one level up
   const inSubfolder = /\/(characters|npcs|factions|places|geography|deities|creatures|items|lore|calendar|quests|sources|timeline)\//.test(location.pathname);
   const base = inSubfolder ? "../" : "";
 
@@ -46,9 +45,8 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    document.querySelectorAll("#searchInput").forEach(input => {
-      const box = input.parentElement.querySelector("#searchResults");
-      wireSearch(input, box);
+    document.querySelectorAll(".search-box").forEach(sb => {
+      wireSearch(sb.querySelector("input"), sb.querySelector(".search-results"));
     });
     const toggle = document.getElementById("menuToggle");
     const sidebar = document.getElementById("sidebar");

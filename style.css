@@ -51,12 +51,12 @@ a{ color: inherit; }
 .brand-sub{ font-size: 11px; color: var(--muted); letter-spacing: 0.6px; text-transform: uppercase;}
 
 .search-box{ position: relative; margin-bottom: 18px; }
-#searchInput{
+.search-box input{
   width:100%; padding: 10px 12px;
   background: #100d09; border: 1px solid var(--line); border-radius: 4px;
   color: var(--parchment); font-family: var(--font-body); font-size: 14px;
 }
-#searchInput:focus{ outline: none; border-color: var(--gold); }
+.search-box input:focus{ outline: none; border-color: var(--gold); }
 .search-results{
   position:absolute; top: 42px; left:0; right:0;
   background: #171310; border: 1px solid var(--gold); border-radius: 4px;
@@ -206,3 +206,11 @@ footer.site-footer{ text-align:center; color: var(--muted); font-size: 12px; pad
   .hero h1{ font-size: 36px; }
   .hero{ padding: 80px 5vw 40px; }
 }
+
+.prose img{ max-width: 100%; height: auto; border: 1px solid rgba(0,0,0,.15); border-radius: 4px; margin: 12px 0; }
+
+.backlinks{ margin-top: 28px; padding: 14px 18px; border: 1px solid rgba(0,0,0,.12); border-radius: 6px; background: rgba(255,255,255,.35); font-size: 14px; line-height: 1.7; }
+.backlinks h2{ margin: 0 0 8px; font-size: 16px; }
+.backlinks .bl-group{ margin: 2px 0; }
+.backlinks .bl-label{ display: inline-block; min-width: 140px; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+.backlinks a.wikilink{ color: var(--oxblood-bright); text-decoration: underline dotted; font-weight: 600; }
