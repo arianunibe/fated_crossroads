@@ -7,8 +7,9 @@ https://arianunibe.github.io/fated_crossroads/
 
 ```
 /                       The published website (GitHub Pages serves this root)
-├── index.html          Home page: all categories, one card per entry
-├── style.css, search.js, search-index.json
+├── index.html          Start page: interactive network map (map.js + graph.json)
+├── eintraege.html      List of all entries, one card per entry (phones land here)
+├── style.css, search.js, search-index.json, map.js, graph.json
 └── characters/ npcs/ places/ … timeline/   One HTML page per wiki entry
 
 _source/                Working material (the leading "_" keeps it out of the website)

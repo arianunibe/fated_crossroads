@@ -239,12 +239,14 @@ function renderBlocks(lines, ctx) {
 const renderMarkdown = (body, ctx) => renderBlocks(body.split('\n'), ctx);
 
 // ---------- page templates ----------
-function sidebar(prefix, activeFolder, isEntry) {
+// kind: 'entry' (a wiki page), 'list' (eintraege.html) or 'map' (index.html)
+function sidebar(prefix, activeFolder, kind) {
   const items = CATS.map(([f, l]) =>
-    isEntry
-      ? `<a class="nav-item ${f === activeFolder ? 'active' : ''}" href="${prefix}index.html#${f}">${l}</a>`
-      : `<a class="nav-item" href="#${f}">${l}</a>`
+    kind === 'list'
+      ? `<a class="nav-item" href="#${f}">${l}</a>`
+      : `<a class="nav-item ${f === activeFolder ? 'active' : ''}" href="${prefix}eintraege.html#${f}">${l}</a>`
   ).join('');
+  const top = `<a class="nav-item nav-map ${kind === 'map' ? 'active' : ''}" href="${prefix}index.html">&#10022; Netzwerk</a><a class="nav-item ${kind === 'list' ? 'active' : ''}" href="${prefix}eintraege.html">&#9776; Alle Einträge</a>`;
   return `<button class="menu-toggle" id="menuToggle" aria-label="Menü">&#9776;</button>
 <nav class="sidebar" id="sidebar">
   <div class="brand">
@@ -258,9 +260,12 @@ function sidebar(prefix, activeFolder, isEntry) {
     <input id="searchInput" type="text" placeholder="Suchen … (Namen, Orte, Zettel …)" autocomplete="off">
     <div id="searchResults" class="search-results"></div>
   </div>
+  <div class="nav-list nav-top">
+    ${top}
+  </div>
   <div class="nav-list">
     ${items}
-  </div>${isEntry ? `\n  <a class="nav-item home-link" href="${prefix}index.html">&larr; Übersicht</a>` : ''}
+  </div>
 </nav>`;
 }
 
@@ -296,11 +301,11 @@ function entryPage(e, prose) {
 </head>
 <body>
 
-${sidebar('../', e.folder, true)}
+${sidebar('../', e.folder, 'entry')}
 
 <main class="content">
   <div class="page">
-    <div class="breadcrumb"><a href="../index.html">Wiki</a> &rsaquo; <a href="../index.html#${e.folder}">${CAT_LABEL[e.folder]}</a></div>
+    <div class="breadcrumb"><a href="../eintraege.html">Wiki</a> &rsaquo; <a href="../eintraege.html#${e.folder}">${CAT_LABEL[e.folder]}</a></div>
     <div class="page-head">
       <span class="cat-pill cat-${e.folder}">${escAttr(e.category)}</span>
       ${status}
@@ -328,7 +333,7 @@ const sortEntries = (folder, list) =>
     ? list.sort((a, b) => sessionNum(a) - sessionNum(b))
     : list.sort((a, b) => (a.title.toLowerCase() < b.title.toLowerCase() ? -1 : a.title.toLowerCase() > b.title.toLowerCase() ? 1 : 0));
 
-function homePage(lastSession) {
+function listPage(lastSession) {
   const sections = CATS.map(([f, l, desc]) => {
     const list = sortEntries(f, entries.filter((e) => e.folder === f));
     const cards = list
@@ -350,7 +355,7 @@ function homePage(lastSession) {
 </head>
 <body>
 
-${sidebar('', null, false)}
+${sidebar('', null, 'list')}
 
 <main class="content">
   <div class="hero">
@@ -374,6 +379,84 @@ ${sections}
 </body>
 </html>
 `;
+}
+
+function mapPage(lastSession) {
+  return `<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bad Habbits — Kampagnen-Kompendium</title>
+<script>
+  // the network map is made for desktop; phones and tablets get the list of entries
+  if (window.matchMedia('(max-width: 860px), (pointer: coarse)').matches) location.replace('eintraege.html');
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="map-page">
+
+${sidebar('', null, 'map')}
+
+<main class="content map-content">
+  <div class="map-wrap" id="mapWrap">
+    <canvas id="mapCanvas"></canvas>
+    <div class="map-controls">
+      <div class="map-title">&#10022; Netzwerk <span>· Stand nach Session ${lastSession}</span></div>
+      <div class="map-row" id="mapModes">
+        <button data-mode="characters" class="active">Charaktere</button>
+        <button data-mode="places">Orte</button>
+        <button data-mode="concepts">Konzepte</button>
+      </div>
+      <label class="map-row">Mindestens
+        <select id="mapMinDeg">
+          <option value="1">1 Verbindung</option>
+          <option value="2" selected>2 Verbindungen</option>
+          <option value="3">3 Verbindungen</option>
+          <option value="5">5 Verbindungen</option>
+          <option value="8">8 Verbindungen</option>
+        </select>
+      </label>
+      <input id="mapFind" class="map-find" type="text" list="mapNames" placeholder="Im Netzwerk finden …" autocomplete="off">
+      <datalist id="mapNames"></datalist>
+      <div class="map-legend" id="mapLegend"></div>
+    </div>
+    <aside class="map-info" id="mapInfo" hidden></aside>
+    <div class="map-tip" id="mapTip"></div>
+    <div class="map-hint">Ziehen: verschieben · Mausrad: zoomen · Klick: auswählen · Doppelklick: Eintrag öffnen</div>
+  </div>
+  <noscript><p style="padding:40px">Das Netzwerk braucht JavaScript – zur <a href="eintraege.html">Liste aller Einträge</a>.</p></noscript>
+</main>
+<script src="search.js"></script>
+<script src="map.js"></script>
+</body>
+</html>
+`;
+}
+
+// nodes = all entries except session pages; links = undirected wiki links between them
+function graphData() {
+  const nodes = entries.filter((e) => e.folder !== 'timeline');
+  const idx = new Map(nodes.map((e, i) => [e, i]));
+  const seen = new Set();
+  const links = [];
+  for (const [target, froms] of backlinks) {
+    if (!idx.has(target)) continue;
+    for (const ctx of froms) {
+      const src = byPath.get(ctx);
+      if (!src || !idx.has(src)) continue;
+      const a = idx.get(src), b = idx.get(target);
+      const key = a < b ? `${a}-${b}` : `${b}-${a}`;
+      if (a !== b && !seen.has(key)) { seen.add(key); links.push([a, b]); }
+    }
+  }
+  const deg = new Array(nodes.length).fill(0);
+  for (const [a, b] of links) { deg[a]++; deg[b]++; }
+  return {
+    cats: CATS.filter(([f]) => f !== 'timeline').map(([f, l]) => [f, l]),
+    nodes: nodes.map((e, i) => ({ t: e.title, c: e.folder, s: e.category, h: `${e.folder}/${e.slug}.html`, d: deg[i] })),
+    links,
+  };
 }
 
 // ---------- build ----------
@@ -415,7 +498,9 @@ const lastSession = Math.max(...entries.filter((e) => e.folder === 'timeline').m
   const m = e.slug.match(/(\d+)$/);
   return m ? +m[1] : 0;
 }));
-fs.writeFileSync(path.join(OUT, 'index.html'), homePage(lastSession));
+fs.writeFileSync(path.join(OUT, 'index.html'), mapPage(lastSession));
+fs.writeFileSync(path.join(OUT, 'eintraege.html'), listPage(lastSession));
+fs.writeFileSync(path.join(OUT, 'graph.json'), JSON.stringify(graphData()));
 fs.writeFileSync(path.join(OUT, 'search-index.json'), JSON.stringify(index));
 
 for (const w of [...new Set(warnings)]) console.warn('WARNING:', w);
