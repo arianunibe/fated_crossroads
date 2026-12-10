@@ -275,3 +275,26 @@ footer.site-footer{ text-align:center; color: var(--muted); font-size: 12px; pad
 .map-tip b{ display: block; color: var(--gold-bright); font-family: var(--font-display); font-size: 14px; }
 .map-hint{ position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); font-size: 12px; color: var(--muted); pointer-events: none; }
 @media (max-width: 860px){ .nav-map{ display: none; } }
+
+/* ---------- Network map: slider, highlights, path finder ---------- */
+.map-controls{ max-height: calc(100% - 32px); overflow-y: auto; }
+.map-slider{ display: block; margin-bottom: 10px; }
+.map-slider b{ color: var(--gold-bright); }
+.map-slider input{ width: 100%; accent-color: var(--gold); margin-top: 4px; }
+.map-note{ font-size: 12px; color: var(--muted); margin: -4px 0 10px; line-height: 1.4; }
+.map-note:empty{ display: none; }
+.map-path{ margin-bottom: 10px; border: 1px solid var(--line); border-radius: 4px; padding: 6px 8px; }
+.map-path summary{ cursor: pointer; color: var(--gold-bright); font-family: var(--font-display); font-size: 14px; }
+.map-path[open] summary{ margin-bottom: 8px; }
+.map-path .map-find{ margin-bottom: 6px; }
+.map-path button{
+  flex: 1; white-space: nowrap; padding: 5px 6px; cursor: pointer; font-family: var(--font-body); font-size: 12px;
+  background: #100d09; color: #cdbfa0; border: 1px solid var(--line); border-radius: 4px;
+}
+.map-path button:first-child{ background: var(--oxblood); color: #f4e9d8; border-color: var(--oxblood-bright); }
+.map-info .mi-fact{ font-size: 13px; color: #5c5136; margin-top: 8px; }
+.map-info .mi-open-q{ color: #a8322b; font-weight: bold; }
+.map-info ol.mi-path{ padding-left: 22px; margin: 6px 0; font-size: 15px; line-height: 1.8; }
+.map-tip span{ display: block; }
+.map-check{ display: flex; align-items: center; gap: 6px; font-size: 12px; margin-bottom: 8px; cursor: pointer; }
+.map-check input{ accent-color: var(--gold); }

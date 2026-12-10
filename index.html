@@ -37,7 +37,7 @@
   <div class="map-wrap" id="mapWrap">
     <canvas id="mapCanvas"></canvas>
     <div class="map-controls">
-      <div class="map-title">&#10022; Netzwerk <span>· Stand nach Session 38</span></div>
+      <div class="map-title">&#10022; Netzwerk</div>
       <div class="map-row" id="mapModes">
         <button data-mode="characters" class="active">Charaktere</button>
         <button data-mode="places">Orte</button>
@@ -52,7 +52,27 @@
           <option value="8">8 Verbindungen</option>
         </select>
       </label>
+      <label class="map-slider">Stand nach Session <b id="mapSessVal">38</b>
+        <input type="range" id="mapSess" min="1" max="38" value="38">
+      </label>
+      <label class="map-row">Hervorheben
+        <select id="mapOverlay">
+          <option value="">– nichts –</option>
+          <option value="open">Offene Rätsel</option>
+          <option value="recent">Aktuelles Geschehen</option>
+          <option value="bridges">Schlüsselfiguren</option>
+          <option value="quests">Quest-Status</option>
+        </select>
+      </label>
+      <div class="map-note" id="mapOverlayNote"></div>
       <input id="mapFind" class="map-find" type="text" list="mapNames" placeholder="Im Netzwerk finden …" autocomplete="off">
+      <details class="map-path" id="mapPath">
+        <summary>Wie hängen … zusammen?</summary>
+        <input id="mapPathA" class="map-find" type="text" list="mapNames" placeholder="Von …" autocomplete="off">
+        <input id="mapPathB" class="map-find" type="text" list="mapNames" placeholder="Nach …" autocomplete="off">
+        <label class="map-check"><input type="checkbox" id="mapPathAvoid" checked> Spielercharaktere umgehen</label>
+        <div class="map-row"><button id="mapPathGo">Verbindung zeigen</button><button id="mapPathClear">Zurücksetzen</button></div>
+      </details>
       <datalist id="mapNames"></datalist>
       <div class="map-legend" id="mapLegend"></div>
     </div>

@@ -402,7 +402,7 @@ ${sidebar('', null, 'map')}
   <div class="map-wrap" id="mapWrap">
     <canvas id="mapCanvas"></canvas>
     <div class="map-controls">
-      <div class="map-title">&#10022; Netzwerk <span>· Stand nach Session ${lastSession}</span></div>
+      <div class="map-title">&#10022; Netzwerk</div>
       <div class="map-row" id="mapModes">
         <button data-mode="characters" class="active">Charaktere</button>
         <button data-mode="places">Orte</button>
@@ -417,7 +417,27 @@ ${sidebar('', null, 'map')}
           <option value="8">8 Verbindungen</option>
         </select>
       </label>
+      <label class="map-slider">Stand nach Session <b id="mapSessVal">${lastSession}</b>
+        <input type="range" id="mapSess" min="1" max="${lastSession}" value="${lastSession}">
+      </label>
+      <label class="map-row">Hervorheben
+        <select id="mapOverlay">
+          <option value="">– nichts –</option>
+          <option value="open">Offene Rätsel</option>
+          <option value="recent">Aktuelles Geschehen</option>
+          <option value="bridges">Schlüsselfiguren</option>
+          <option value="quests">Quest-Status</option>
+        </select>
+      </label>
+      <div class="map-note" id="mapOverlayNote"></div>
       <input id="mapFind" class="map-find" type="text" list="mapNames" placeholder="Im Netzwerk finden …" autocomplete="off">
+      <details class="map-path" id="mapPath">
+        <summary>Wie hängen … zusammen?</summary>
+        <input id="mapPathA" class="map-find" type="text" list="mapNames" placeholder="Von …" autocomplete="off">
+        <input id="mapPathB" class="map-find" type="text" list="mapNames" placeholder="Nach …" autocomplete="off">
+        <label class="map-check"><input type="checkbox" id="mapPathAvoid" checked> Spielercharaktere umgehen</label>
+        <div class="map-row"><button id="mapPathGo">Verbindung zeigen</button><button id="mapPathClear">Zurücksetzen</button></div>
+      </details>
       <datalist id="mapNames"></datalist>
       <div class="map-legend" id="mapLegend"></div>
     </div>
@@ -452,9 +472,37 @@ function graphData() {
   }
   const deg = new Array(nodes.length).fill(0);
   for (const [a, b] of links) { deg[a]++; deg[b]++; }
+
+  // sessions an entry appears in: from its tags ("Session 4", "Sessions 5–9", "Session 12-14")
+  // and from the session pages that link to it
+  const range = (a, b) => { const r = []; for (let n = +a; n <= +(b || a); n++) r.push(n); return r; };
+  const sessionsOf = (e) => {
+    const s = new Set();
+    for (const t of e.tags) {
+      const m = t.match(/^Sessions?\s+(\d+)(?:\s*[-–]\s*(\d+))?$/);
+      if (m) range(m[1], m[2]).forEach((n) => s.add(n));
+    }
+    for (const ctx of backlinks.get(e) || []) {
+      const m = ctx.match(/^timeline\/session-(\d+)(?:-(\d+))?$/);
+      if (m) range(m[1], m[2]).forEach((n) => s.add(n));
+    }
+    return [...s].sort((a, b) => a - b);
+  };
+  // open questions: lines in the entry marked with ⚠️ or "offener Faden"
+  const openOf = (e) => e.body.split('\n').filter((l) => /⚠️|offener Faden/i.test(l)).length;
+
   return {
+    last: lastSessionNum(),
     cats: CATS.filter(([f]) => f !== 'timeline').map(([f, l]) => [f, l]),
-    nodes: nodes.map((e, i) => ({ t: e.title, c: e.folder, s: e.category, h: `${e.folder}/${e.slug}.html`, d: deg[i] })),
+    nodes: nodes.map((e, i) => {
+      const ss = sessionsOf(e);
+      const n = { t: e.title, c: e.folder, s: e.category, h: `${e.folder}/${e.slug}.html`, d: deg[i] };
+      if (ss.length) n.ss = ss;
+      const q = openOf(e);
+      if (q) n.q = q;
+      if (e.status) n.st = e.status;
+      return n;
+    }),
     links,
   };
 }
@@ -494,10 +542,13 @@ for (const [folder] of CATS) {
   }
 }
 
-const lastSession = Math.max(...entries.filter((e) => e.folder === 'timeline').map((e) => {
-  const m = e.slug.match(/(\d+)$/);
-  return m ? +m[1] : 0;
-}));
+function lastSessionNum() {
+  return Math.max(...entries.filter((e) => e.folder === 'timeline').map((e) => {
+    const m = e.slug.match(/(\d+)$/);
+    return m ? +m[1] : 0;
+  }));
+}
+const lastSession = lastSessionNum();
 fs.writeFileSync(path.join(OUT, 'index.html'), mapPage(lastSession));
 fs.writeFileSync(path.join(OUT, 'eintraege.html'), listPage(lastSession));
 fs.writeFileSync(path.join(OUT, 'graph.json'), JSON.stringify(graphData()));
